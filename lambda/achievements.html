@@ -32,7 +32,6 @@
     
     @media print {
       body {
-        background-color: {{ color }};
         font-family: "KGJuneBug", "LocalPDFFont", sans-serif;
       }
       .page {
@@ -44,8 +43,10 @@
     
     .container {
       position: absolute;
+      /* Make border in inset */
+      border: 4px solid {{ color }};
       background: #FFF;
-      margin: 3% 5% 1% 5%;
+      margin: 1% 5% 1% 5%;
       height: 89%;
       width: 90%;
       padding: 2%;
@@ -81,7 +82,7 @@
       font-size: 25px;
       line-height: 22px;
       height: 35px;
-      padding: 25px 5% 0px 5%;
+      padding: 29px 5% 0px 5%;
       color: #000;
     }
     
@@ -119,6 +120,19 @@
       width: 90%;
     }
     
+    .page-footer .page-number {
+      float: left;
+      text-align: left;
+      width: 70px;
+    }
+
+    .page-footer .student {
+      float: right;
+      width: 200px;
+      text-align: right;
+      overflow: visible;
+    }
+    
     footer {
       border: none;
     }
@@ -126,7 +140,7 @@
   </style>
 </head>
 <body>
-  {{#students}}
+  {{#pages}}
   <div class="page">
     <div class="page-header" id="pageHeader-{{@index}}">
         <div class="title"><span class="underline">{{ category }}</span>, {{ reportDate }}</div>
@@ -141,11 +155,12 @@
       
     </div>
     <div class="page-footer" id="pageFooter-{{@index}}">
-      {{ student }}
+      <div class="page-number">{{ pageIndicator }}</div>
+      <div class="student">{{ student }}</div>
     </div>
   </div>
   
-  {{/students}}
+  {{/pages}}
   
 </body>
 </html>

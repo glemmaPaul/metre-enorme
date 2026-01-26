@@ -21,6 +21,7 @@ interface Student {
   competencies: Competency[];
 }
 
+
 interface CSVOutputData {
   category: string;
   students: Student[];
@@ -124,7 +125,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
 };
 
 function organizeCSV(records: string[][]): CSVOutputData {
-  const studentColumnOffset = 2;
+  const studentColumnOffset = 3;
   const headers = records[0];
   const category = headers[0];
   const students = headers.slice(studentColumnOffset);
@@ -165,15 +166,13 @@ function generateHTML(pdfData: PDFInputData) {
       return parsedDate > pdfData.startDate && parsedDate < pdfData.endDate;
     });
 
-    if (filteredCompetencies.length > 0) {
-      aggr.push({
-        ...student,
-        competencies: filteredCompetencies,
-        category: pdfData.category,
-        reportDate,
-        year: pdfData.year,
-      });
-    }
+    aggr.push({
+      ...student,
+      competencies: filteredCompetencies,
+      category: pdfData.category,
+      reportDate,
+      year: pdfData.year,
+    });
 
     return aggr;
   }, [] as Student[]);
@@ -182,9 +181,31 @@ function generateHTML(pdfData: PDFInputData) {
     throw new Error('No student competencies found for Reporting Dates');
   }
 
+  // Create pages for each student, chop the pages by 15 competencies
+  const pages: {
+    student: Student;
+    competencies: Competency[];
+    pageIndicator: string;
+  }[] = [];
+  const pageSize = 15;
+  for (const student of filteredStudents) {
+    // Calculate page count, with at least 1 page
+    const pageCount = Math.max(1, Math.ceil(student.competencies.length / pageSize));
+    for (let i = 0; i < pageCount; i++) {
+      // if there are more pages then we show an indicator or (<page>/<totalPages>)
+      const pageIndicator = pageCount > 1 ? `(Page ${i + 1}/${pageCount})` : '';
+      pages.push({
+        ...student,
+        competencies: student.competencies.slice(i * pageSize, (i + 1) * pageSize),
+        pageIndicator,
+      });
+    }
+  }
+
   const view = {
     ...pdfData,
     students: filteredStudents,
+    pages,
   };
 
   return Mustache.render(template, view);

@@ -4,7 +4,8 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "esbuild handler.ts --bundle --platform=node  --loader:.html=text --loader:.ttf=text --target=node16 --outfile=dist/handler.js"
+    "build": "esbuild handler.ts --bundle --platform=node  --loader:.html=text --loader:.ttf=text --target=node16 --outfile=dist/handler.js",
+    "run-local": "tsc ./run-example.ts && node ./run-example.js"
   },
   "author": "",
   "license": "ISC",
