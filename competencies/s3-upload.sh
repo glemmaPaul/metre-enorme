@@ -1,0 +1,1 @@
+aws s3 sync ./images s3://kanjer-competency-assets/images/ --profile=kanjer
