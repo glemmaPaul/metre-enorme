@@ -16,36 +16,27 @@ import { HomePage } from './pages/HomePage/Loadable';
 import { NotFoundPage } from './components/NotFoundPage/Loadable';
 import { useTranslation } from 'react-i18next';
 
-import { Layout, Menu, Space } from 'antd';
-
-const { Header, Footer } = Layout;
-
 export function App() {
   const { i18n } = useTranslation();
   return (
     <BrowserRouter>
-      <Layout className="layout" style={{height:"100vh"}}>
-        <Header>
-          <div className="logo" />
-          <Menu theme="dark" mode="horizontal" defaultSelectedKeys={['home']}>
-            <Menu.Item key="home">Home</Menu.Item>
-          </Menu>
-        </Header>
+      <div className="flex min-h-screen items-center justify-center px-4 py-10">
         <Switch>
           <Route exact path="/" component={HomePage} />
           <Route component={NotFoundPage} />
         </Switch>
-        <Footer style={{ textAlign: 'center' }}>Kanjer</Footer>
-      </Layout>
+      </div>
       <Helmet
-        titleTemplate="%s - React Boilerplate"
-        defaultTitle="React Boilerplate"
+        titleTemplate="%s"
+        defaultTitle="Kanjer"
         htmlAttributes={{ lang: i18n.language }}
       >
-        <meta name="description" content="A React Boilerplate application" />
+        <meta
+          name="description"
+          content="Generate Kanjer competency PDF reports from a class CSV."
+        />
       </Helmet>
 
-      
       <GlobalStyle />
     </BrowserRouter>
   );

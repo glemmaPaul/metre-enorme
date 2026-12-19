@@ -1,45 +1,23 @@
 import * as React from 'react';
-import styled from 'styled-components/macro';
-import { P } from './P';
 import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
 
 export function NotFoundPage() {
   return (
     <>
       <Helmet>
-        <title>404 Page Not Found</title>
+        <title>Page not found</title>
         <meta name="description" content="Page not found" />
       </Helmet>
-      <Wrapper>
-        <Title>
-          4
-          <span role="img" aria-label="Crying Face">
-            😢
-          </span>
-          4
-        </Title>
-        <P>Page not found.</P>
-      </Wrapper>
+      <main className="text-center">
+        <h1 className="font-display text-4xl text-ink">Page not found</h1>
+        <Link
+          to="/"
+          className="mt-6 inline-flex rounded-full bg-ink px-5 py-3 text-sm font-medium text-paper"
+        >
+          Back
+        </Link>
+      </main>
     </>
   );
 }
-
-const Wrapper = styled.div`
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  min-height: 320px;
-`;
-
-const Title = styled.div`
-  margin-top: -8vh;
-  font-weight: bold;
-  color: black;
-  font-size: 3.375rem;
-
-  span {
-    font-size: 3.125rem;
-  }
-`;

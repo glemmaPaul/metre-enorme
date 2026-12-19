@@ -1,136 +1,94 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import axios from 'axios';
 import { Helmet } from 'react-helmet-async';
-import { message } from 'antd'
-import Content from 'app/components/Content';
-import CSVForm from 'app/components/CSVForm';
-import PDFDownload from 'app/components/PDFDownload';
+import ReportForm, { ReportFormValues } from 'app/components/ReportForm';
 
-const baseURL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:4000/';
-const generatePDFLambda = process.env.REACT_APP_LAMBDA_URL || 'https://mi3xolp4ghx656xcieu24wfde40myzue.lambda-url.eu-west-3.on.aws/';
+const generatePDFLambda =
+  process.env.REACT_APP_LAMBDA_URL ||
+  'https://mi3xolp4ghx656xcieu24wfde40myzue.lambda-url.eu-west-3.on.aws/';
+
+function lastDayOfMonth(monthValue: string) {
+  const [year, month] = monthValue.split('-').map(Number);
+  const lastDay = new Date(year, month, 0).getDate();
+  return `${monthValue}-${String(lastDay).padStart(2, '0')}`;
+}
+
+async function fileToBase64(file: File) {
+  const text = await file.text();
+  return btoa(unescape(encodeURIComponent(text)));
+}
 
 export function HomePage() {
-  const [csvData, setCSVData] = useState(null) as any;
-  const [isDownLoading, setIsDownloading] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [notice, setNotice] = useState<{
+    tone: 'error' | 'success';
+    text: string;
+  } | null>(null);
 
+  async function generateReports(values: ReportFormValues) {
+    setIsGenerating(true);
+    setNotice(null);
 
-
-  async function parseCSVInput(inputData) {
-    var reader = new FileReader();
-
-    reader.onload = function (evt) {
-      const result = evt.target?.result;
-
-      if (!result) {
-        message.error('Error reading file');
-      }
-
-      // Turn into base64
-      const base64 = btoa(unescape(encodeURIComponent(result as string)));
-
-      setCSVData({
-        csv: base64,
-        fileName: inputData.file.name,
+    try {
+      const csv = await fileToBase64(values.file);
+      const response = await axios.post(generatePDFLambda, {
+        csv,
+        year: values.year,
+        start_date: `${values.startMonth}-01`,
+        end_date: lastDayOfMonth(values.endMonth),
+        color: values.color,
       });
 
-    }
+      const url = response.data?.url;
+      if (!url) {
+        throw new Error('The PDF service did not return a download link.');
+      }
 
-    reader.readAsText(inputData.file, "UTF-8");
-  }
-
-  async function downloadPDF({ color, year, report_dates }) {
-    setIsDownloading(true);
-
-    // we expect momentjs dates
-    const start_date = report_dates[0].startOf('month');
-    const end_date = report_dates[1].endOf('month');
-
-    
-
-    let response: any = null;
-    try {
-      // Instead sent to lamba function
-     response = await axios.post(
-        generatePDFLambda,
-        {
-          "csv": csvData.csv,
-          "year": year,
-          "start_date": start_date.format('YYYY-MM-DD'),
-          "end_date": end_date.format('YYYY-MM-DD'),
-          "color": color,
-        }
-      );
+      window.open(url, '_blank');
+      setNotice({
+        tone: 'success',
+        text: 'Reports are ready. The PDF opened in a new tab.',
+      });
     } catch (error: any) {
-      // Get the response error
-      const responseData = error.response.data;
-      const errorMessage = responseData.error || "No error message provided";
-      message.error('Error generating PDF: ' + errorMessage);
+      const errorMessage =
+        error?.response?.data?.error ||
+        error?.message ||
+        'Could not generate the PDF.';
+      setNotice({
+        tone: 'error',
+        text: errorMessage,
+      });
+    } finally {
+      setIsGenerating(false);
     }
-    setIsDownloading(false);
-
-    if (!response) {
-      return;
-    }
-
-    // Response has a url inside a json response
-    const url = response.data.url;
-    window.open(url, '_blank');
-
-
-
-    // const blob = new Blob([response.data], { type: 'application/pdf' });
-    // const url = window.URL.createObjectURL(blob);
-    
-    // // Create download link
-    // const link = document.createElement('a');
-    // link.href = url;
-    // link.download = `export-metre-enorme.pdf`;
-    
-    // // Append to body, click, and clean up
-    // document.body.appendChild(link);
-    // link.click();
-    
-    // // Remove link and revoke blob URL to free memory
-    // document.body.removeChild(link);
-    // window.URL.revokeObjectURL(url);
   }
-
-  function resetFields() {
-    setCSVData(null);
-  }
-
-  // useEffect(() => {
-  //   // Execute lambda public endpoint to start the ec2 instance
-  //   // https://t56gewwhm5scizjmyaneqpgc3u0gxrrh.lambda-url.eu-west-3.on.aws/
-  //   message.info('Starting the backend');
-
-  //   axios.get('https://t56gewwhm5scizjmyaneqpgc3u0gxrrh.lambda-url.eu-west-3.on.aws/').then((response) => {
-  //     message.success('Backend started');
-  //   }).catch((error) => {
-  //     message.error('Error starting the backend');
-  //   });
-  // }, []);
 
   return (
     <>
       <Helmet>
-        <title>Kanjer | PDF Download</title>
-        <meta name="description" content="Upload for PDF download" />
+        <title>Kanjer · PDF reports</title>
+        <meta
+          name="description"
+          content="Upload a class CSV and generate competency PDF reports."
+        />
       </Helmet>
-      <Content>
-        {!csvData && (
-          <CSVForm onDownload={parseCSVInput} isUploading={isUploading} />
+      <div className="w-full max-w-xl">
+        <div className="rounded-[2rem] border border-white/70 bg-white/80 p-6 shadow-card backdrop-blur sm:p-8">
+          <ReportForm onSubmit={generateReports} isGenerating={isGenerating} />
+        </div>
+
+        {notice && (
+          <p
+            className={`mt-5 rounded-2xl px-4 py-3 text-sm ${
+              notice.tone === 'error'
+                ? 'bg-red-50 text-red-800'
+                : 'bg-emerald-50 text-emerald-800'
+            }`}
+          >
+            {notice.text}
+          </p>
         )}
-        {csvData && (
-          <PDFDownload
-            csvData={csvData}
-            onDownload={downloadPDF}
-            onReset={resetFields}
-            isDownloading={isDownLoading}
-          />
-        )}
-      </Content>
+      </div>
     </>
   );
 }
