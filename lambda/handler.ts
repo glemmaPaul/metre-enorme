@@ -143,7 +143,7 @@ function organizeCSV(records: string[][]): CSVOutputData {
     };
   });
 
-  const filteredStudents = studentsParsed.filter(s => s.competencies.length > 0);
+  const filteredStudents = studentsParsed.filter(s => s.student);
 
   return {
     category,

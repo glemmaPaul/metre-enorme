@@ -2,6 +2,7 @@
 coverage
 build
 node_modules
+/lambda/function.zip
 stats.json
 .pnp
 .pnp.js

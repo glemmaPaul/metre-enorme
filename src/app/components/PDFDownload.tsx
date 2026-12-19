@@ -22,8 +22,12 @@ const colorOptions = [
     value: '#ffde18',
   },
   {
-    label: 'vert - Explorer le monde',
+    label: 'vert - Découvrir le monde',
     value: '#97c065',
+  },
+  {
+    label: 'marron - Temps et espace',
+    value: '#8b5e3c',
   },
   {
     label: 'violet - Activités artistique',
