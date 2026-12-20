@@ -1,4 +1,10 @@
 import React, { useRef, useState } from 'react';
+import {
+  colorOptions,
+  currentYearMonths,
+  formatBytes,
+  isClassExport,
+} from 'app/report';
 
 export type ReportFormValues = {
   file: File;
@@ -7,30 +13,6 @@ export type ReportFormValues = {
   startMonth: string;
   endMonth: string;
 };
-
-const colorOptions = [
-  { label: 'Activités physique', short: 'Jaune', value: '#ffde18' },
-  { label: 'Découvrir le monde', short: 'Vert', value: '#97c065' },
-  { label: 'Temps et espace', short: 'Marron', value: '#8b5e3c' },
-  { label: 'Activités artistique', short: 'Violet', value: '#885ead' },
-  { label: 'Apprendre et vivre ensemble', short: 'Rose', value: '#fe78bb' },
-  { label: 'Langage écrit et oral', short: 'Rouge', value: '#fe0100' },
-  { label: 'Structurer sa pensée', short: 'Bleu', value: '#40caf3' },
-];
-
-function currentYearMonths() {
-  const year = new Date().getFullYear();
-  return {
-    startMonth: `${year}-01`,
-    endMonth: `${year}-12`,
-  };
-}
-
-function formatBytes(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 export default function ReportForm({
   onSubmit,
@@ -56,8 +38,7 @@ export default function ReportForm({
 
   function acceptFile(nextFile?: File | null) {
     if (!nextFile) return;
-    const name = nextFile.name.toLowerCase();
-    if (!name.endsWith('.csv') && !name.endsWith('.txt')) {
+    if (!isClassExport(nextFile)) {
       setError('Please choose a CSV or TXT file.');
       return;
     }
@@ -208,7 +189,9 @@ export default function ReportForm({
             }`}
           />
           {classError && (
-            <span className="mt-2 block text-sm text-red-800">{classError}</span>
+            <span className="mt-2 block text-sm text-red-800">
+              {classError}
+            </span>
           )}
         </label>
 
